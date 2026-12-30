@@ -1,0 +1,15 @@
+# Local developer profile: CPU-only, small models, no GPU assumptions.
+audio:
+  ring_buffer_seconds: 60
+vad:
+  backend: silero
+asr:
+  interim_model: tiny.en
+  final_model: small.en
+  device: cpu
+  compute_type: int8
+  interim_compute_type: int8
+  final_compute_type: int8
+  beam_size: 1
+session:
+  idle_timeout_s: 300
