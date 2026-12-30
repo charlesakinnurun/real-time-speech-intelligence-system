@@ -1,0 +1,35 @@
+# Test profile: no model downloads, fully deterministic, sub-second runtime.
+vad:
+  backend: energy
+  energy_threshold_dbfs: -40.0
+asr:
+  interim_backend: fake
+  final_backend: fake
+  interim_model: fake-small
+  final_model: fake-large
+  language: en
+  hop_ms: 500
+  interim_window_ms: 1000
+  final_window_ms: 3000
+  max_segment_ms: 4000
+audio:
+  ring_buffer_seconds: 10
+session:
+  idle_timeout_s: 5
+diarization:
+  enabled: true
+  embedder: spectral
+  distance_threshold: 0.45
+  max_speakers: 4
+  min_segment_ms: 300
+  reconcile_interval_s: 5.0
+  reconcile_window_s: 10.0
+storage:
+  backend: sqlite
+  sqlite_path: ":memory:"
+  retain_audio: false
+search:
+  candidates: 20
+security:
+  api_keys: []
+  rate_limit_per_minute: 1000
