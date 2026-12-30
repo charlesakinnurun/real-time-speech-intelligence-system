@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Runtime artifacts (benchmarks are reproducible; the JSON is not source)
+artifacts/
+models/
+*.onnx
+~/.cache/rt_speech/
+
+# Audio, unless deliberately committed as a fixture
+*.wav
+*.flac
+*.mp3
+!tests/fixtures/*.wav
+
+# OS
+.DS_Store
+Thumbs.db
