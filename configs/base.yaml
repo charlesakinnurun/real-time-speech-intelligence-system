@@ -1,0 +1,72 @@
+# Shared defaults. No magic constants live in code; everything below is an explicit,
+# reviewable knob. Profile files (dev/cpu/gpu/test) override these values.
+
+audio:
+  sample_rate: 16000          # Whisper's native rate; anything else must be resampled at ingest
+  frame_ms: 20                # 320 samples per client frame (640 bytes PCM16)
+  ring_buffer_seconds: 180    # 3 minutes of history: covers the 120 s reconciliation window
+  max_frame_bytes: 6400       # 200 ms of PCM16; larger frames are rejected, not silently split
+
+vad:
+  backend: silero             # silero | energy
+  model_path: null            # null -> downloaded/cached Silero v5 ONNX
+  speech_start_threshold: 0.5
+  speech_end_threshold: 0.35  # lower than start: hysteresis prevents mid-word dropouts
+  min_speech_ms: 250          # shorter bursts are discarded as noise
+  min_silence_ms: 500         # endpointing latency; this is a budget line, not a preference
+  speech_pad_ms: 100          # pre-roll so we do not clip the first phoneme
+  energy_threshold_dbfs: -35.0  # energy backend only
+
+asr:
+  interim_backend: faster-whisper
+  final_backend: faster-whisper
+  interim_model: distil-small.en
+  final_model: large-v3
+  device: auto                # auto | cpu | cuda
+  compute_type: int8          # int8 | int8_float16 | float16 | float32
+  interim_compute_type: int8
+  final_compute_type: auto
+  beam_size: 5
+  language: en                # null -> auto-detect (slower, and unstable on short chunks)
+  hop_ms: 500
+  interim_window_ms: 5000
+  final_window_ms: 12000
+  max_segment_ms: 12000       # forced split; equals final_window so no segment needs >1 decode
+  final_pad_ms: 100
+  max_concurrent_decodes: 2
+
+session:
+  idle_timeout_s: 120
+  queue_depth: 8
+  final_flush_timeout_s: 5.0
+
+diarization:
+  enabled: false             # opt-in: changes the output schema and needs an embedder
+  embedder: pyannote         # pyannote (gated) | spectral (model-free baseline)
+  model: pyannote/embedding
+  distance_threshold: 0.45   # cosine distance; corpus-dependent, see BENCHMARKS.md
+  max_speakers: 8
+  min_segment_ms: 400        # shorter segments are too short to embed reliably
+  reconcile_interval_s: 30
+  reconcile_window_s: 120
+  align_max_gap_ms: 350      # word-to-turn gap tolerance when no turn covers the midpoint
+
+storage:
+  backend: sqlite            # sqlite (demo/single box) | postgres (shared)
+  sqlite_path: artifacts/rt_speech.db
+  postgres_dsn: null         # e.g. postgresql://user:pass@localhost:5432/rtsp
+  retain_audio: false        # privacy default: do not keep raw audio
+  audio_dir: artifacts/audio
+
+search:
+  embedder: hashing          # hashing (offline, lexical) | sentence-transformers (semantic)
+  embedding_model: sentence-transformers/all-MiniLM-L6-v2
+  dimension: 256             # must match the stored vectors; changing it needs a reindex
+  rrf_k: 60
+  candidates: 50             # per-retriever depth before fusion
+  dense_enabled: true
+
+security:
+  api_keys: []               # empty => auth disabled (dev only; see docs/SECURITY.md)
+  rate_limit_per_minute: 120
+  max_upload_mb: 100
